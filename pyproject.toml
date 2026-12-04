@@ -1,0 +1,7 @@
+[project]
+name = "print-bindery-signature-planner"
+description = "Independent print bindery job planning"
+version = "0.1.0"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = []
