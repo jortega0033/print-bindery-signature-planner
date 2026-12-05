@@ -1,3 +1,3 @@
-"""Planned for BI-03. Build and verify sheet-face maps."""
+"""Simulate layered-paper fold programs. Planned work for BI-02 (#3)."""
 
-TICKET = "BI-03"
+TICKET = "BI-02"

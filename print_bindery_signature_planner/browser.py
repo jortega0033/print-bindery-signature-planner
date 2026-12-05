@@ -1,3 +1,3 @@
-"""Planned for BI-05. Build job setup and sheet inspection."""
+"""Review, save and export the checked sheets offline. Planned work for BI-06 (#7)."""
 
-TICKET = "BI-05"
+TICKET = "BI-06"

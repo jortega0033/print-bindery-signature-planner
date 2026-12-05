@@ -1,66 +1,72 @@
 # Print Bindery Signature Planner
 
-Phase 1 of [the program](https://github.com/jortega0033/print-bindery-signature-planner/issues/8). This is a specification for the implementation tickets. The local scaffold is available now.
+Phase 1 of [the program](https://github.com/jortega0033/print-bindery-signature-planner/issues/8). The engine is planned. The runnable scaffold is available now.
 
 ## Product requirements
 
-| User need | First-release behavior | Evidence |
+| User story | First-release behavior | Evidence |
 | --- | --- | --- |
-| Choose a legal signature plan | Optimize group sizes and stock switches | The example chooses eight and four |
-| Keep pages in order after folding | Verify the front and back slots with a separate stack model | A changed slot fails the reading check |
-| Share the job with the next station | Export faces, cost and source revision | The saved run reopens with the same sheet order |
+| Pick an exact signature plan across folds, sizes and stocks | Find the least-cost legal plan and show why it wins | 240 small jobs match the brute-force result and pass a separate checker |
+| Check each face before press setup | Simulate folds, creep and trim and read back page IDs in order | 70 independent reference programs match the simulator |
+| Share a checked setup with the next station | Review both faces in Chrome and export the saved plan with its certificate | Offline restart reproduces the sheet map and checked result |
 
 ## Technical design
 
 ### Runtime and boundaries
 
-Python 3.12 standard library serves local HTML and JavaScript to Chrome on 127.0.0.1. The engine is a pure Python library used by the local HTTP adapter and the verification entry point. SQLite stores immutable inputs and exact results. Exports retain the source revision.
+Use Python 3.12 and the standard library. The local browser scaffold runs on 127.0.0.1. SQLite saves immutable job revisions and checked results, including the input hash and proof version.
 
-Phase 1 uses fixed saddle-style signature groups of 4, 8, 12 or 16 pages. A section may span groups and must start a new one. The plan handles up to 300 content pages and four entered stock types. It exports a coordinate convention and sheet map.
+Phase 1 supports jobs up to 320 content pages, 20 sections and four paper stocks. It uses declared press sheet sizes and fold programs. Sections start a new signature. Creep and trim use exact millimetres. Each job offers up to eight programs and four press sheet sizes. The first release handles bounded rectangular sheets on one common panel grid per program.
 
 ### Core method
 
-1. Normalize sections into ordered page IDs and allowed stock/signature sizes. Each group consumes consecutive content from one section. Padding occurs only at the section tail. Optimize total stock and stock-change cost, then blank count. Keep a stable order for exact ties.
-2. Use dynamic programming over section, first unconsumed page and previous stock. A transition fills a legal group and advances the content position. Include the entered change cost at every stock switch. Save predecessor choices and exact score.
-3. For group capacity P and outer-to-inner sheet index i, front face left to right is P minus 2i and 1 plus 2i. Back is 2 plus 2i and P minus 1 minus 2i. Number pages from one within the group. Mark tail positions blank and keep declared front/back viewing directions.
-4. Use an independent tiny partition enumerator and a labelled-sheet stack model that rebuilds reading order from the face rows. Verify every content page appears once, blanks appear only where allowed and the sheet cost matches the saved score.
+1. Use stable IDs for sections, pages, stock, sheet sizes and programs. Validate declared combinations before planning. A choice names a program, press sheet size and stock. Keep stock switch costs as directed whole cents.
+2. Start with blank panel IDs and outward normals for the two faces of each declared sheet. A fold reflects the moving stack over a horizontal or vertical axis, reverses its stack order, flips the panel faces and places it above or below the stationary stack as the step declares. Track an exact transform and physical layer order. A work-and-turn press pass swaps sheet halves and flips the press-facing side before the fold steps.
+3. Read physical panels in finished leaf order to assign the page IDs and invert the transforms to map pages to the press faces. Apply declared signed creep per layer along the trim edge and clip to the trim box. Use Fraction for distances and reject layouts whose required page box falls outside the usable panel after that adjustment.
+4. Build the reference with independently authored labelled-panel traces and a separate list-of-stacks interpreter. Compare face, position, orientation and folded leaf order. Re-read all content IDs and trailing blanks from the returned face rows.
+5. Search the acyclic state graph keyed by section, next content page and previous stock. Enumerate legal choices from the simulated catalog, preserving section order. Prefer total cents, then blanks, then the lexicographic sequence of stable choice IDs. A state advances at least one content page. Only the last signature of a section may have trailing blanks. A stock change charges the entered directed switch cost.
+6. The certificate carries the input hash, the selected path and exact suffix scores or an unreachable marker for every state in the finite graph. The checker shares only the input and result formats with the search. It rebuilds legal transitions from the source catalog and independent fold reference. It checks every outgoing choice, zero terminal scores, unreachable-state claims, legal path, score and stable tie order. A separate bounded brute-force oracle enumerates tiny jobs without the search, checker or their transition code.
 
 ### Data contracts
 
-- Job has indexed sections, page IDs, stock capacity costs and a directed stock-change cost matrix. Signature has source section, ordered content and blank positions.
-- Result holds stock, face slots, exact total cost, blank count and source revision.
+- Job contains ordered sections and page IDs, catalogue IDs and a directed stock-change table. The choice table links stock, press sheet and program IDs to a nonnegative cost in cents.
+- Stock has a rational caliper. Press sheet declares dimensions and usable bounds. Fold program declares its panel grid, hinges, moving sides, top or bottom landing, and optional work-and-turn pass. Reject duplicate IDs, unknown references and invalid geometry with the source field.
+- A sheet face map carries panel ID, page ID or blank marker, physical side, orientation, position and trim box. Coordinates are exact rational millimetres measured from the front-view top left. The back export records its viewing transform.
+- A result carries status, input hash, ordered signatures, exact score and per-state proof rows with versioned format. A cancelled, capped or unchecked result cannot be saved as checked. An infeasible result needs an independently checked unreachable start state.
+
+### Benchmark case
+
+BI-Large has 20 sections of 15 pages each. Offer all 20 sections the same 4-, 8-, and 16-page programs on three declared sheet sizes. Provide legal candidates on four stocks, with zero initial stock charge and two cents per change to another stock. For stock D quote 2, 3 and 8 cents for 4, 8 and 16 pages. Add one, two or three cents to each quote for A, B and C respectively. Give each offered program an actual declared fold sequence and sheet fit. The expected optimum is 120 cents and 20 blanks, using two 8-page signatures on stock D per section. The other cheapest possible size mix for a section uses at least one extra cent. Require the exact plan and independent certificate check within 60 seconds. Record the fixture hash, CPU, Python version, elapsed time and checker status. Time starts with job loading and ends when the checker returns.
 
 ### Local workflow and failure boundaries
 
-Open the five-page and three-page example, inspect the sheet faces, and export the checked plan. Report validation as a field or operation error with a stable code. Validate an entire proposed write before publishing it. Use one transaction for related rows. Check a revision identifier on edits that replace a saved plan, configuration or run. Bound request size and require same-origin writes. Serve static assets from a fixed list. Export a reproduction input and the result using stable ordering.
+The bindery lead enters a job, checks the computed plan and views both press faces with creep and trim. Save and export the same checked revision in SQLite and JSON. Preserve prior checked revisions if a new input or certificate fails.
 
 ## Verification fixtures
 
-These are expected results for the future engine. The tests will keep the expected outputs independent of its implementation.
+These are expected results for the future engine. Keep the fixture expectations independent of production code.
 
-1. Two sections have five and three content pages. On one stock, size four costs three and size eight costs five. Choose eight then four for total cost eight and four blanks.
-2. One four-page group uses front slots 4 and 1 and back slots 2 and 3. On an eight-page group the inner sheet uses front 6 and 3 and back 4 and 5.
-3. A stock switch that costs two can change the best plan. A section with no allowed stock has no plan.
-4. BI-Large has 20 sections of 15 pages each. Stock A offers sizes 4, 8 and 16 for 3, 5 and 9 cents. B offers 4, 12 and 16 for 2, 6 and 9. C offers 8, 12 and 16 for 4, 7 and 10. D offers 4, 8 and 12 for 2, 5 and 7. Even sections allow A, B and D, odd sections B, C and D. Charge two cents per stock switch. The optimum is 160 cents. Record proof status and elapsed time.
-
-Match exact minimum cost and tie behavior on 240 small jobs. The five- and three-page fixture costs eight with four blanks.
+1. Tiny two-section job T01 has five and three content pages. One stock offers only a legal 4-page program at three cents and a legal 8-page program at five cents. The plan uses eight then four, costs eight cents and leaves four blanks. Read back the original page IDs from the sheet map.
+2. On a rectangular 100 by 50 mm sheet, reflect the left panel through the hinge at x = 50 onto the right panel. The front point (20, 15) becomes (80, 15) with its face normal flipped. With a one-half mm creep offset along positive x it is at (161/2, 15) before clipping. Use this check alongside full front and back expectations.
+3. The 70 pinned reference inputs include parallel folds, right-angle folds and work-and-turn with a half exchange. Include mixed fold sequences, reversed landing order, a labelled corner and nonzero creep and trim. Swap a pair of faces, reverse one panel or remove one fold step and require an independent mismatch.
+4. The 240 brute-force jobs cover cost ties, paid stock switches, incompatible sheet choices, tail padding and infeasible sections. Delete a proof row, forge a suffix score, flip the claimed tie winner and change the input hash. Each corrupted certificate must fail.
 
 ## Phase 1 epic
 
-[Issue #1](https://github.com/jortega0033/print-bindery-signature-planner/issues/1) lists the finish line. Estimated effort is 81 engineer hours.
+[Issue #1](https://github.com/jortega0033/print-bindery-signature-planner/issues/1) lists the finish line. Estimated effort is 90 engineer hours.
 
-1. Match exact minimum cost and tie behavior on 240 small jobs. The five- and three-page fixture costs eight with four blanks.
-2. Independently rebuild reading order from every returned sheet face and reject a swapped pair of slots.
-3. Complete a pinned 300-page 20-section job within 60 seconds on the recorded CPU. In offline Chrome, save, reopen and export the same checked sheet plan.
-4. Run `python -m unittest discover -s tests` successfully on Linux and Windows with Python 3.12. Record the fixture totals and offline Chrome observations for the same revision.
+1. Match exact faces, orientation and page readback on 70 independently checked fold patterns.
+2. Match the exhaustive oracle on 240 pinned small jobs. Every exact result must pass the independent certificate checker. Reject corrupted proofs.
+3. Finish the pinned 300-page, 20-section job and check its certificate within 60 seconds on the recorded CPU. It costs 120 cents with 20 blanks.
+4. Reopen the saved example in offline Chrome and export the identical sheet map and proof. Run the test suite with Python 3.12 on Linux and Windows.
 
-| Order | Ticket | Depends on | Estimated hours |
-| ---: | --- | --- | ---: |
-| 1 | #2 BI-01 Define job sections and paper stock | The current scaffold | 13 |
-| 2 | #3 BI-02 Choose signatures by exact dynamic programming | #2 BI-01 | 13 |
-| 3 | #4 BI-03 Build and verify sheet-face maps | #3 BI-02 | 16 |
-| 4 | #5 BI-04 Compare every small legal partition | #2 BI-01 | 13 |
-| 5 | #6 BI-05 Build job setup and sheet inspection | #4 BI-03 | 13 |
-| 6 | #7 BI-06 Connect offline replay and sheet export | #5 BI-04, #6 BI-05 | 13 |
+| Ticket | Work | Prerequisites | Estimated hours |
+| --- | --- | --- | ---: |
+| #2 BI-01 | Define book, stock and fold program inputs | Current scaffold | 13 |
+| #3 BI-02 | Simulate layered-paper fold programs | #2 | 17 |
+| #4 BI-03 | Confirm faces using an independent fold reference | #2 | 15 |
+| #5 BI-04 | Find exact signatures across folds, press sizes and stocks | #3 | 15 |
+| #6 BI-05 | Check optimality proofs with a separate checker and oracle | #4, #5 | 15 |
+| #7 BI-06 | Review, save and export the checked sheets offline | #6 | 15 |
 
-Freeze inputs in BI-01. The engine follows BI-02 and BI-03. Reference work in BI-04 can start after input format is fixed. The browser and verification tickets bring the results together.
+Start with BI-01. The simulator in BI-02 and independent fold reference in BI-03 can proceed separately after that. BI-04 uses the simulator. BI-05 checks the solver with the separate fold reference. BI-06 uses the checked result in Chrome.

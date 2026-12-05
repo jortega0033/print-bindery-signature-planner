@@ -1,17 +1,16 @@
 # Architecture
 
-Chrome calls the local HTTP adapter. The adapter serves a fixed set of browser files and translates requests into typed engine calls. The engine accepts plain values. Database transactions belong to the persistence layer. Tests and the future CLI call the same engine directly.
+Use stable IDs for sections, pages, stock, sheet sizes and programs. Validate declared combinations before planning. A choice names a program, press sheet size and stock. Keep stock switch costs as directed whole cents. The engine and independent reference read the same input shapes. Keep their calculations separate. The browser uses the saved revision for inspection and export.
 
-| Path | Ticket | Responsibility |
-| --- | --- | --- |
-| `print_bindery_signature_planner/server.py` | BI-01 | Loopback entry point and static resource allowlist. |
-| `print_bindery_signature_planner/contracts.py` | BI-01 | Define job sections and paper stock. |
-| `print_bindery_signature_planner/signatures.py` | BI-02 | Choose signatures by exact dynamic programming. |
-| `print_bindery_signature_planner/imposition.py` | BI-03 | Build and verify sheet-face maps. |
-| `print_bindery_signature_planner/oracle.py` | BI-04 | Compare every small legal partition. |
-| `print_bindery_signature_planner/browser.py` | BI-05 | Build job setup and sheet inspection. |
-| `print_bindery_signature_planner/verification.py` | BI-06 | Connect offline replay and sheet export. |
+| Path | Ticket | Phase | Responsibility |
+| --- | --- | ---: | --- |
+| `print_bindery_signature_planner/contracts.py` | #2 BI-01 | 1 | Define book, stock and fold program inputs. |
+| `print_bindery_signature_planner/imposition.py` | #3 BI-02 | 1 | Simulate layered-paper fold programs. |
+| `print_bindery_signature_planner/fold_reference.py` | #4 BI-03 | 1 | Confirm faces using an independent fold reference. |
+| `print_bindery_signature_planner/signatures.py` | #5 BI-04 | 1 | Find exact signatures across folds, press sizes and stocks. |
+| `print_bindery_signature_planner/proof_check.py` | #6 BI-05 | 1 | Check optimality proofs with a separate checker and oracle. |
+| `print_bindery_signature_planner/oracle.py` | #6 BI-05 | 1 | Check optimality proofs with a separate checker and oracle. |
+| `print_bindery_signature_planner/browser.py` | #7 BI-06 | 1 | Review, save and export the checked sheets offline. |
+| `print_bindery_signature_planner/verification.py` | #7 BI-06 | 1 | Review, save and export the checked sheets offline. |
 
-The input module freezes data shapes used by the engine. Tests compute expected results independently. The server calls the engine and uses the same saved revision for inspection and export.
-
-The current entry point starts the server and serves the scaffold page. Each planned module names its implementation ticket. See the [phase 1 plan](PROJECT-PLAN.md) for payload fields and hand-worked cases.
+The scaffold entry point starts a loopback server and serves its static page. The planned modules name their implementation tickets. See the [phase 1 plan](PROJECT-PLAN.md) for the engine contracts and fixture values.
