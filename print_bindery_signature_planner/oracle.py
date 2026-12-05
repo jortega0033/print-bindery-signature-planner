@@ -1,3 +1,3 @@
-"""Planned for BI-04. Compare every small legal partition."""
+"""Check optimality proofs with a separate checker and oracle. Planned work for BI-05 (#6)."""
 
-TICKET = "BI-04"
+TICKET = "BI-05"

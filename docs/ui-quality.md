@@ -4,4 +4,6 @@ The phase 1 browser ticket covers the workflow in [the plan](PROJECT-PLAN.md). K
 
 Put source keys, units and revision IDs beside the results. Keep the primary report in a labelled table that can be read with the keyboard.
 
+Mark the sheet side, viewing direction, press size, paper stock, panel orientation and blank positions. Show creep and trim in mm beside the preview. Keep proof status and revision ID visible when exporting.
+
 Check the workflow with the keyboard, light and dark system themes, and 200 percent zoom. Use a 375 CSS pixel viewport and a desktop viewport. Confirm the page scrolls to the current error and the report remains readable when printed. Use [the shared colors](design-tokens.md) throughout.

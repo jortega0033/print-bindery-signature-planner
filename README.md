@@ -16,20 +16,20 @@ The home page shows the current scaffold status and /health reports that the loc
 
 ## Program goal
 
-Build an offline signature planner from exact section partitioning, stock choices and verified sheet imposition through mixed covers, gang jobs and reproducible finishing exports.
+Build an offline bindery planner that simulates fold programs, proves the cheapest legal signature plan and exports reproducible sheet maps.
 
-**Score.** Count wrong signature costs, invalid face slots and failed reading-order reconstructions against independent references. The target is zero.
+**Score.** Count face-map and readback differences on 70 reference folds, wrong plans on 240 oracle jobs and valid plans rejected or bad proofs accepted by the independent checker. The target is zero.
 
 | Phase | Content and finish line | Hours (rough) | Issue |
 | --- | --- | ---: | --- |
-| 1 | Find the cheapest legal bindery plan and verify the sheet faces. Match exact minimum cost and tie behavior on 240 small jobs. The five- and three-page fixture costs eight with four blanks. | 81 | [#1](https://github.com/jortega0033/print-bindery-signature-planner/issues/1) |
+| 1 | Simulate fold programs and prove the cheapest legal bindery plan. Match exact faces, orientation and page readback on 70 independently checked fold patterns. | 90 | [#1](https://github.com/jortega0033/print-bindery-signature-planner/issues/1) |
 | 2 | Mixed covers. Sixty cover and text block plans preserve page order and stock differences. | 86 | [#9](https://github.com/jortega0033/print-bindery-signature-planner/issues/9) |
-| 3 | Variable fold patterns. Seventy declared fold fixtures reproduce independent face arrangements. | 89 | [#10](https://github.com/jortega0033/print-bindery-signature-planner/issues/10) |
+| 3 | Custom fold program editor. Import, edit and replay 50 original program revisions with stable face results and field errors. | 89 | [#10](https://github.com/jortega0033/print-bindery-signature-planner/issues/10) |
 | 4 | Gang jobs. Fifty small group jobs match exact reference material costs. | 90 | [#11](https://github.com/jortega0033/print-bindery-signature-planner/issues/11) |
 | 5 | Revision comparison. Eighty amended books explain each signature and cost change. | 88 | [#12](https://github.com/jortega0033/print-bindery-signature-planner/issues/12) |
-| 6 | Print proof export. Thirty job bundles replay each face position and cost without an external service. | 92 | [#13](https://github.com/jortega0033/print-bindery-signature-planner/issues/13) |
+| 6 | Print proof export. Thirty job bundles replay each face position and cost locally. | 92 | [#13](https://github.com/jortega0033/print-bindery-signature-planner/issues/13) |
 
-Phase 1 is estimated at 81 engineer hours. The full program is estimated at 526 hours.
+Phase 1 is estimated at 90 engineer hours. The full program is estimated at 535 hours.
 
 Read the [phase 1 plan](docs/PROJECT-PLAN.md), [architecture](docs/architecture.md) and [program issue](https://github.com/jortega0033/print-bindery-signature-planner/issues/8). In an offline copy, use tickets/README.md to find the exported issues.
 

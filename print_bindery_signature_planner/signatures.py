@@ -1,3 +1,3 @@
-"""Planned for BI-02. Choose signatures by exact dynamic programming."""
+"""Find exact signatures across folds, press sizes and stocks. Planned work for BI-04 (#5)."""
 
-TICKET = "BI-02"
+TICKET = "BI-04"

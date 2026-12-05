@@ -1,3 +1,3 @@
-"""Planned for BI-06. Connect offline replay and sheet export."""
+"""Review, save and export the checked sheets offline. Planned work for BI-06 (#7)."""
 
 TICKET = "BI-06"
